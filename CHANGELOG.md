@@ -2,6 +2,11 @@
 
 All notable changes to `dashed-files` will be documented in this file.
 
+## v4.10.1 - 2026-11-27
+
+### Fixed
+- Een nieuwe map in de mediabibliotheek komt weer in de map die open staat, in plaats van altijd in de hoofdmap. De werkbalk heeft naast Uploaden een knop Nieuwe map.
+
 ## v4.10.0 - 2026-11-16
 
 ### Added

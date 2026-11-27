@@ -830,6 +830,11 @@
                 return typeof this.filters.folder === 'number' ? this.folderTrail(this.filters.folder) : [];
             },
 
+            // De map die nu open staat; een nieuwe map komt daarin, net als in de oude bibliotheek.
+            get currentFolderId() {
+                return typeof this.filters.folder === 'number' ? this.filters.folder : null;
+            },
+
             get locationLabel() {
                 if (this.filters.folder === 'root') {
                     return this.L.noFolder;

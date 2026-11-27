@@ -78,7 +78,7 @@
 
             <div class="dashed-media-side-head">
                 <span>{{ __('Mappen') }}</span>
-                <button type="button" class="dashed-media-btn dashed-media-btn--ghost" x-show="manage && canFolders" x-on:click="askNewFolder(null)" title="{{ __('Nieuwe map') }}" aria-label="{{ __('Nieuwe map') }}">
+                <button type="button" class="dashed-media-btn dashed-media-btn--ghost" x-show="manage && canFolders" x-on:click="askNewFolder(currentFolderId)" title="{{ __('Nieuwe map') }}" aria-label="{{ __('Nieuwe map') }}">
                     {!! $icon('heroicon-o-folder-plus') !!}
                 </button>
             </div>
@@ -314,6 +314,10 @@
                     {!! $icon($mediaSource['icon'] ?? null) !!} {{ $mediaSource['label'] }}
                 </button>
             @endforeach
+
+            <button type="button" class="dashed-media-btn" x-show="manage && canFolders && ! inTrash && ! filters.smart" x-on:click="askNewFolder(currentFolderId)">
+                {!! $icon('heroicon-o-folder-plus') !!} {{ __('Nieuwe map') }}
+            </button>
 
             <button type="button" class="dashed-media-btn dashed-media-btn--primary" x-show="manage && canUpload && ! inTrash" x-on:click="pickFiles()">
                 {!! $icon('heroicon-o-arrow-up-tray') !!} {{ __('Uploaden') }}
