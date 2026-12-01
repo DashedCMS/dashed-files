@@ -10,6 +10,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
 use Dashed\DashedFiles\Classes\MediaLibrary;
+use Dashed\DashedFiles\Classes\ImagePerformance;
 use Dashed\DashedFiles\Classes\Access\MediaSites;
 use Dashed\DashedFiles\Classes\MediaCapabilities;
 use Dashed\DashedCore\Traits\HasSettingsPermission;
@@ -58,6 +59,9 @@ class MediaSettingsPage extends Page
         $this->form->fill([
             'media_avif_enabled' => MediaLibrary::avifEnabled(),
             'media_trash_auto_purge' => MediaLibrary::trashAutoPurge(),
+            'performance' => array_combine(array_map([static::class, 'siteStateKey'], static::sourceSiteIds()), array_map(fn (string $siteId) => [
+                'image_performance_mode' => ImagePerformance::stored($siteId),
+            ], static::sourceSiteIds())),
             'sources' => array_combine(array_map([static::class, 'siteStateKey'], static::sourceSiteIds()), array_map(fn (string $siteId) => [
                 'url_enabled' => MediaSourceSettings::enabled('url', $siteId),
                 'pexels_enabled' => MediaSourceSettings::enabled('pexels', $siteId),
@@ -89,6 +93,7 @@ class MediaSettingsPage extends Page
                             ? __('Deze server kan AVIF schrijven (beelddriver: :driver). AVIF wordt alleen op de achtergrond gemaakt, nooit bij het uploaden: na het aanzetten maakt de nachtelijke ronde de varianten van de formaten die de site uitlevert. Een browser die AVIF niet kent krijgt gewoon WebP.', ['driver' => $driver])
                             : __('Deze server kan geen AVIF schrijven (beelddriver: :driver). De schakelaar doet hier niets tot de beelddriver AVIF ondersteunt.', ['driver' => $driver])),
                 ]),
+            ...$this->performanceSections(),
             Section::make(__('Prullenbak'))
                 ->schema([
                     Toggle::make('media_trash_auto_purge')
@@ -97,6 +102,31 @@ class MediaSettingsPage extends Page
                 ]),
             ...$this->sourceSections(),
         ])->statePath('data');
+    }
+
+    /**
+     * Per site de snelheidsstand van de afbeeldingen op de website.
+     *
+     * @return array<int, Section>
+     */
+    protected function performanceSections(): array
+    {
+        $sites = MediaSites::all();
+        $sections = [];
+
+        foreach (array_keys($sites) as $siteId) {
+            $siteId = (string) $siteId;
+            $stateKey = static::siteStateKey($siteId);
+
+            $sections[] = Section::make(count($sites) > 1 ? __('Snelheid van afbeeldingen: :site', ['site' => $sites[$siteId] ?? $siteId]) : __('Snelheid van afbeeldingen'))
+                ->schema([
+                    Toggle::make("performance.{$stateKey}.image_performance_mode")
+                        ->label(__('Afbeeldingen sneller laden'))
+                        ->helperText(__('Standaard uit. Aan: een afbeelding met een vaste breedte krijgt kleinere varianten erbij, zodat een telefoon geen groot bestand meer haalt, en alleen de eerste grote afbeelding bovenaan de pagina krijgt voorrang. De kleinere varianten worden op de achtergrond gemaakt en staan er na een paar minuten in. Kijk na het aanzetten of de pagina\'s er nog goed uitzien.')),
+                ]);
+        }
+
+        return $sections;
     }
 
     /**
@@ -228,6 +258,14 @@ class MediaSettingsPage extends Page
 
         MediaLibrary::setAvifEnabled((bool) ($state['media_avif_enabled'] ?? false));
         MediaLibrary::setTrashAutoPurge((bool) ($state['media_trash_auto_purge'] ?? false));
+
+        foreach (static::sourceSiteIds() as $siteId) {
+            $performance = $state['performance'][static::siteStateKey($siteId)] ?? null;
+
+            if (is_array($performance)) {
+                ImagePerformance::set((bool) ($performance['image_performance_mode'] ?? false), $siteId);
+            }
+        }
 
         // Op site-id, niet op volgorde: alleen sites die nu bestaan, en wat
         // voor een site in de staat staat hoort ook echt bij die site.

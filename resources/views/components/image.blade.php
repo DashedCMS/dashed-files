@@ -13,6 +13,7 @@
     'fetchpriority' => null,
     'preset' => null,
     'widths' => null,
+    'priority' => false,
 ])
 @if($mediaId)
     @php
@@ -22,6 +23,22 @@
         // meegeeft krijgt ze ongewijzigd op de img terug.
         // Een eigen srcset van het thema wint altijd: dan komt er geen ladder van de preset bij.
         $ownSrcset = filled($attributes->get('srcset'));
+        // Snelheidsstand van de site (standaard uit), pas opgevraagd als hij ertoe doet.
+        $performanceMode = null;
+        $performance = function () use (&$performanceMode) {
+            return $performanceMode ??= \Dashed\DashedFiles\Classes\ImagePerformance::enabled();
+        };
+        // Met de snelheidsstand aan: een srcset met kleinere breedtes onder
+        // een `widen` of `fit`, nooit breder dan wat het thema vroeg.
+        $autoLadder = false;
+        if (! $preset && ! $widths && ! $ownSrcset && is_array($manipulations)
+            && (! empty($manipulations['widen']) || ! empty($manipulations['fit'])) && $performance()) {
+            $autoWidths = \Dashed\DashedFiles\Classes\ImagePerformance::autoWidths((int) (! empty($manipulations['widen']) ? $manipulations['widen'] : ($manipulations['fit'][0] ?? 0)));
+            if ($autoWidths !== []) {
+                $widths = $autoWidths;
+                $autoLadder = true;
+            }
+        }
         if (($preset || $widths) && ! $ownSrcset) {
             $presetObject = is_string($preset) ? \Dashed\DashedFiles\Classes\MediaPresets::get($preset) : null;
             if ($presetObject) {
@@ -75,6 +92,12 @@
         if (! $width) { $width = $origW; }
         if (! $height) { $height = $origH; }
 
+        // `priority`: dit is het LCP-beeld. Werkt los van de snelheidsstand.
+        if ($priority) {
+            $loading ??= 'eager';
+            $fetchpriority ??= 'high';
+        }
+
         if ($loading === null) {
             if (config('dashed-core.performance.lazy_images_default', true)) {
                 $loading = app(\Dashed\DashedCore\Performance\Images\ImagePriorityTracker::class)->next();
@@ -84,7 +107,19 @@
         }
 
         if ($fetchpriority === null) {
-            $fetchpriority = $loading === 'eager' ? 'high' : 'auto';
+            if ($loading === 'eager' && ! $isVideo && $performance()) {
+                // Alleen de eerste grote eager-afbeelding van de pagina krijgt
+                // voorrang. Groot naar de gevraagde breedte: `width` draagt
+                // vaak die van het origineel, ook bij een klein formaat.
+                $targetWidth = is_array($manipulations) && ! empty($manipulations['widen']) ? $manipulations['widen']
+                    : (is_array($manipulations) && ! empty($manipulations['fit'][0]) ? $manipulations['fit'][0] : $width);
+                $fetchpriority = (int) (is_numeric($targetWidth) ? $targetWidth : 0) >= \Dashed\DashedFiles\Classes\ImagePerformance::LARGE_MIN_WIDTH
+                    && \Dashed\DashedFiles\Classes\ImagePerformance::claimHighPriority() ? 'high' : 'auto';
+            } else {
+                $fetchpriority = $loading === 'eager' ? 'high' : 'auto';
+            }
+        } elseif ($fetchpriority === 'high') {
+            \Dashed\DashedFiles\Classes\ImagePerformance::markHighPriorityUsed();
         }
 
         // Alles hieronder doet alleen iets voor een item met een gezet
@@ -102,6 +137,9 @@
 
             // `sizes` van het thema (het attribuut) gaat voor die van de preset.
             $sizesText = filled($attributes->get('sizes')) ? (string) $attributes->get('sizes') : ($responsive->sizes ?? null);
+            if ($autoLadder && blank($sizesText)) {
+                $sizesText = \Dashed\DashedFiles\Classes\ImagePerformance::defaultSizes((string) $loading);
+            }
             // Een srcset met w-descriptors zonder `sizes` laat de browser van
             // 100vw uitgaan en dus het grootste bestand halen: dan liever geen srcset.
             $ladder = $responsive && filled($responsive->srcset) && filled($sizesText);

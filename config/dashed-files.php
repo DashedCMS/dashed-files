@@ -90,6 +90,13 @@ return [
     // en, voor wat nog niet in de cache staat, één query.
     'preload_conversions' => ['medium'],
 
+    'images' => [
+        // Dwingt de snelheidsstand van `<x-dashed-files::image>` aan of uit,
+        // boven de instelling `image_performance_mode` per site (standaard
+        // uit). Leeg laten volgt de instelling. Zie ImagePerformance.
+        'performance_mode' => env('DASHED_IMAGE_PERFORMANCE_MODE'),
+    ],
+
     'conversions' => [
         // Dwingt AVIF aan of uit, boven de instelling `media_avif_enabled`
         // in de database (standaard uit). Leeg laten volgt de instelling.
