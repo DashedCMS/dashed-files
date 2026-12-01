@@ -656,5 +656,9 @@
     "Zoeken bij :provider is niet gelukt. Probeer het later opnieuw.": "Searching at :provider failed. Please try again later.",
     "Zoeken in bestanden": "Search in files",
     "Zonder alt-tekst": "Without alt text",
-    "Zonder map": "No folder"
+    "Zonder map": "No folder",
+    "Snelheid van afbeeldingen: :site": "Image speed: :site",
+    "Snelheid van afbeeldingen": "Image speed",
+    "Afbeeldingen sneller laden": "Load images faster",
+    "Standaard uit. Aan: een afbeelding met een vaste breedte krijgt kleinere varianten erbij, zodat een telefoon geen groot bestand meer haalt, en alleen de eerste grote afbeelding bovenaan de pagina krijgt voorrang. De kleinere varianten worden op de achtergrond gemaakt en staan er na een paar minuten in. Kijk na het aanzetten of de pagina's er nog goed uitzien.": "Off by default. On: an image with a fixed width gets smaller variants, so a phone no longer downloads a large file, and only the first large image at the top of the page gets priority. The smaller variants are created in the background and are available after a few minutes. After turning this on, check that the pages still look right."
 }
