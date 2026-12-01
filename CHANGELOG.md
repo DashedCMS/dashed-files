@@ -2,6 +2,11 @@
 
 All notable changes to `dashed-files` will be documented in this file.
 
+## v4.11.0 - 2026-12-01
+
+- Snelheidsstand voor afbeeldingen per site (Instellingen, Media, standaard uit; `DASHED_IMAGE_PERFORMANCE_MODE` gaat erboven): een afbeelding met `widen` of `fit` krijgt een srcset met kleinere breedtes, en alleen de eerste grote eager-afbeelding krijgt `fetchpriority="high"`. Met de stand uit verandert de HTML niet.
+- Nieuwe prop `priority` op `<x-dashed-files::image>` voor het LCP-beeld (eager en fetchpriority high), los van de stand.
+
 ## v4.10.1 - 2026-11-27
 
 ### Fixed
