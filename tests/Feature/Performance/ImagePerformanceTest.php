@@ -37,6 +37,16 @@ it('laat de config boven de instelling gaan', function () {
     expect(ImagePerformance::enabled($siteId))->toBeFalse();
 });
 
+it('leest 1 en 0 uit de env als aan en uit', function () {
+    $siteId = (string) Sites::getFirstSite()['id'];
+
+    config(['dashed-files.images.performance_mode' => '1']);
+    expect(ImagePerformance::enabled($siteId))->toBeTrue();
+
+    config(['dashed-files.images.performance_mode' => '0']);
+    expect(ImagePerformance::enabled($siteId))->toBeFalse();
+});
+
 it('maakt een ladder onder de gevraagde breedte', function () {
     expect(ImagePerformance::autoWidths(1400))->toBe([400, 800, 1200, 1400])
         ->and(ImagePerformance::autoWidths(800))->toBe([400, 800])

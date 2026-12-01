@@ -11,7 +11,7 @@ use Dashed\DashedCore\Models\Customsetting;
  * standaard uit. Zolang de stand uit staat verandert er niets aan de
  * uitvoer van `<x-dashed-files::image>`.
  *
- * Met de stand aan doet het component drie dingen:
+ * Met de stand aan doet het component twee dingen:
  *
  * - Een afbeelding met `:manipulations="['widen' => 1400]"` (of `fit`)
  *   krijgt een srcset met kleinere breedtes uit LADDER, nooit breder dan de
@@ -20,7 +20,6 @@ use Dashed\DashedCore\Models\Customsetting;
  * - Alleen de eerste grote eager-afbeelding van de pagina krijgt
  *   `fetchpriority="high"`, de andere eager-afbeeldingen `auto`. Anders
  *   vechten logo, hero en de eerste productfoto's om dezelfde voorrang.
- * - Een lege `width=""` of `height=""` valt weg.
  *
  * Los van de stand werkt de prop `priority` altijd: dat is het LCP-beeld.
  */
@@ -45,7 +44,9 @@ final class ImagePerformance
      */
     public static function enabled(?string $siteId = null): bool
     {
+        // Leeg volgt de instelling; true/false/1/0/on/off dwingt af.
         $forced = config('dashed-files.images.performance_mode');
+        $forced = is_bool($forced) ? $forced : ($forced === null || $forced === '' ? null : filter_var($forced, FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE));
 
         if (is_bool($forced)) {
             return $forced;
